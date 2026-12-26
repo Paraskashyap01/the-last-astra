@@ -1,0 +1,6 @@
+{
+  "name": "THE LAST ASTRA",
+  "description": "An original Indian mythology-inspired 3D action-adventure game. Phase 1: cinematic real-time 3D main menu set in an abandoned Himalayan temple.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

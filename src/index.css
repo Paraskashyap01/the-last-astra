@@ -1,0 +1,173 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --color-gold-bright: #f2cf84;
+    --color-gold-mid: #c89b49;
+    --color-gold-deep: #805c22;
+    --color-obsidian: #0a0c14;
+    --color-ivory: #e8dfd0;
+    --color-muted: #a69c8c;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #090b12;
+    color: var(--color-ivory);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+  }
+}
+
+.font-display {
+  font-family: 'Cinzel', Georgia, serif;
+}
+
+.font-prose {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-ui {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* Antique metallic gold title gradient */
+.gold-metal-text {
+  background: linear-gradient(
+    180deg,
+    #fff1c9 0%,
+    #e6bf72 28%,
+    #b68536 58%,
+    #f0ce82 78%,
+    #7f561c 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 26px rgba(0, 0, 0, 0.85))
+    drop-shadow(0 0 28px rgba(208, 152, 62, 0.2));
+}
+
+.gold-rule {
+  background: linear-gradient(
+    90deg,
+    rgba(218, 174, 92, 0.85) 0%,
+    rgba(218, 174, 92, 0.35) 55%,
+    rgba(218, 174, 92, 0) 100%
+  );
+}
+
+.gold-rule-center {
+  background: linear-gradient(
+    90deg,
+    rgba(218, 174, 92, 0) 0%,
+    rgba(218, 174, 92, 0.65) 50%,
+    rgba(218, 174, 92, 0) 100%
+  );
+}
+
+/* Custom hairline range input for settings */
+input[type='range'].astra-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    rgba(220, 174, 88, 0.85) var(--slider-pct, 50%),
+    rgba(255, 255, 255, 0.14) var(--slider-pct, 50%)
+  );
+  outline: none;
+  cursor: pointer;
+}
+
+input[type='range'].astra-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  transform: rotate(45deg);
+  background: #f0cb7e;
+  border: 1px solid #4d330d;
+  box-shadow: 0 0 10px rgba(240, 198, 110, 0.55);
+  transition: transform 150ms ease;
+}
+
+input[type='range'].astra-slider::-webkit-slider-thumb:hover {
+  transform: rotate(45deg) scale(1.2);
+}
+
+input[type='range'].astra-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 0;
+  transform: rotate(45deg);
+  background: #f0cb7e;
+  border: 1px solid #4d330d;
+  box-shadow: 0 0 10px rgba(240, 198, 110, 0.55);
+}
+
+/* Slow credits scroll */
+@keyframes credits-scroll {
+  0% {
+    transform: translateY(38vh);
+  }
+  100% {
+    transform: translateY(-105%);
+  }
+}
+
+.animate-credits-scroll {
+  animation: credits-scroll 48s linear infinite;
+}
+
+@keyframes subtle-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  80% {
+    opacity: 0.65;
+  }
+  100% {
+    transform: translate3d(26px, -22px, 0);
+    opacity: 0;
+  }
+}
+
+.menu-spark {
+  animation: subtle-drift 2.6s ease-out infinite;
+}
+
+@keyframes fade-in-slow {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in-slow {
+  animation: fade-in-slow 900ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-credits-scroll,
+  .menu-spark,
+  .animate-fade-in-slow {
+    animation: none;
+  }
+}

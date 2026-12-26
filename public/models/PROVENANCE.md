@@ -1,0 +1,21 @@
+# Veer Character Asset Provenance
+
+- **File**: `public/models/veer.glb`
+- **Base Humanoid & Skin/Eye Textures**: [Quaternius Universal Base Characters (Standard)](https://quaternius.com/packs/universalbasecharacters.html)
+  - Author: Quaternius
+  - License: **CC0 1.0 Universal (Public Domain Dedication)** — https://creativecommons.org/publicdomain/zero/1.0/
+  - Source file: `Superhero_Male_FullBody.fbx` (SHA-256 verified: `79344418d754a59730b79d1874752e9592143db34abe8adf138fa9a92a4768e9`)
+  - Textures used (resized/ORM-packed for web): `T_Superhero_Male_Dark.png`, `T_Superhero_Male_Normal.png`, `T_Superhero_Male_Roughness.png`, `T_Eye_Brown.png`
+  - Verified mirror reference: `zongjunlv/FPS` (`Assets/ThirdParty/Quaternius/UniversalBaseCharacters/`, model/license data only — no third-party code copied)
+- **Original Equipment, Garments & Animation** (created for *THE LAST ASTRA* via `scripts/build-veer-glb.ts`):
+  - Fitted dark leather cuirass, crossed baldrics, waist belt & bronze clasp
+  - Overlapping antique bronze scale lamellar rows
+  - Raised golden sunburst emblem between shoulder blades
+  - Asymmetric layered antique bronze pauldrons (2-tier left, 1-tier right)
+  - Engraved bronze forearm bracers
+  - Dark indigo gathered dhoti trousers with woven texture & drapery folds
+  - Tied deep burnt saffron waist sash with muted gold embroidered border
+  - Wrapped weathered leather boots
+  - Sculpted black hair cap, tied warrior topknot bun & gold hair band
+  - Diagonal curved Indian talwar sword in leather & brass scabbard
+  - Heroic 3/4 stance & seamless 5-second `Idle` skeletal AnimationClip (65 bones, planted feet)

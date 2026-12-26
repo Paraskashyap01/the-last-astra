@@ -1,0 +1,395 @@
+{
+  "generatedAt": "2026-12-25T17:28:15.510Z",
+  "provider": "Poly Haven (CC0 1.0 Public Domain)",
+  "hdri": {
+    "id": "qwantani_dusk_2",
+    "resolution": "2k",
+    "license": "CC0-1.0",
+    "source": "https://polyhaven.com/a/qwantani_dusk_2",
+    "path": "/env/qwantani_dusk_2_2k.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/qwantani_dusk_2_2k.hdr",
+    "bytes": 6456886
+  },
+  "textures": [
+    {
+      "id": "mossy_sandstone",
+      "resolution": "1k",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/mossy_sandstone",
+      "maps": {
+        "albedo": {
+          "path": "/textures/mossy_sandstone/albedo.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_sandstone/mossy_sandstone_diff_1k.jpg",
+          "bytes": 764526,
+          "format": "jpg"
+        },
+        "normal": {
+          "path": "/textures/mossy_sandstone/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_sandstone/mossy_sandstone_nor_gl_1k.jpg",
+          "bytes": 1060228,
+          "format": "jpg"
+        },
+        "roughness": {
+          "path": "/textures/mossy_sandstone/roughness.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_sandstone/mossy_sandstone_rough_1k.jpg",
+          "bytes": 412423,
+          "format": "jpg"
+        },
+        "ao": {
+          "path": "/textures/mossy_sandstone/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_sandstone/mossy_sandstone_ao_1k.jpg",
+          "bytes": 641784,
+          "format": "jpg"
+        },
+        "displacement": {
+          "path": "/textures/mossy_sandstone/displacement.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_sandstone/mossy_sandstone_disp_1k.jpg",
+          "bytes": 266470,
+          "format": "jpg"
+        }
+      }
+    },
+    {
+      "id": "large_sandstone_blocks",
+      "resolution": "1k",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/large_sandstone_blocks",
+      "maps": {
+        "albedo": {
+          "path": "/textures/large_sandstone_blocks/albedo.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks/large_sandstone_blocks_diff_1k.jpg",
+          "bytes": 750937,
+          "format": "jpg"
+        },
+        "normal": {
+          "path": "/textures/large_sandstone_blocks/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks/large_sandstone_blocks_nor_gl_1k.jpg",
+          "bytes": 714290,
+          "format": "jpg"
+        },
+        "roughness": {
+          "path": "/textures/large_sandstone_blocks/roughness.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks/large_sandstone_blocks_rough_1k.jpg",
+          "bytes": 574293,
+          "format": "jpg"
+        },
+        "ao": {
+          "path": "/textures/large_sandstone_blocks/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks/large_sandstone_blocks_ao_1k.jpg",
+          "bytes": 374854,
+          "format": "jpg"
+        },
+        "displacement": {
+          "path": "/textures/large_sandstone_blocks/displacement.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/large_sandstone_blocks/large_sandstone_blocks_disp_1k.jpg",
+          "bytes": 192663,
+          "format": "jpg"
+        }
+      }
+    },
+    {
+      "id": "medieval_blocks_02",
+      "resolution": "1k",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/medieval_blocks_02",
+      "maps": {
+        "albedo": {
+          "path": "/textures/medieval_blocks_02/albedo.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_diff_1k.jpg",
+          "bytes": 698880,
+          "format": "jpg"
+        },
+        "normal": {
+          "path": "/textures/medieval_blocks_02/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_nor_gl_1k.jpg",
+          "bytes": 1223483,
+          "format": "jpg"
+        },
+        "roughness": {
+          "path": "/textures/medieval_blocks_02/roughness.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_rough_1k.jpg",
+          "bytes": 210879,
+          "format": "jpg"
+        },
+        "ao": {
+          "path": "/textures/medieval_blocks_02/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_ao_1k.jpg",
+          "bytes": 508342,
+          "format": "jpg"
+        },
+        "displacement": {
+          "path": "/textures/medieval_blocks_02/displacement.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_02/medieval_blocks_02_disp_1k.jpg",
+          "bytes": 170975,
+          "format": "jpg"
+        }
+      }
+    },
+    {
+      "id": "mossy_cobblestone",
+      "resolution": "1k",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/mossy_cobblestone",
+      "maps": {
+        "albedo": {
+          "path": "/textures/mossy_cobblestone/albedo.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_cobblestone/mossy_cobblestone_diff_1k.jpg",
+          "bytes": 1089617,
+          "format": "jpg"
+        },
+        "normal": {
+          "path": "/textures/mossy_cobblestone/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_cobblestone/mossy_cobblestone_nor_gl_1k.jpg",
+          "bytes": 980112,
+          "format": "jpg"
+        },
+        "roughness": {
+          "path": "/textures/mossy_cobblestone/roughness.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_cobblestone/mossy_cobblestone_rough_1k.jpg",
+          "bytes": 527666,
+          "format": "jpg"
+        },
+        "ao": {
+          "path": "/textures/mossy_cobblestone/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_cobblestone/mossy_cobblestone_ao_1k.jpg",
+          "bytes": 685815,
+          "format": "jpg"
+        },
+        "displacement": {
+          "path": "/textures/mossy_cobblestone/displacement.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_cobblestone/mossy_cobblestone_disp_1k.jpg",
+          "bytes": 371801,
+          "format": "jpg"
+        }
+      }
+    },
+    {
+      "id": "mossy_rock",
+      "resolution": "1k",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/mossy_rock",
+      "maps": {
+        "albedo": {
+          "path": "/textures/mossy_rock/albedo.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_diff_1k.jpg",
+          "bytes": 1124438,
+          "format": "jpg"
+        },
+        "normal": {
+          "path": "/textures/mossy_rock/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_nor_gl_1k.jpg",
+          "bytes": 995727,
+          "format": "jpg"
+        },
+        "roughness": {
+          "path": "/textures/mossy_rock/roughness.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_rough_1k.jpg",
+          "bytes": 780918,
+          "format": "jpg"
+        },
+        "ao": {
+          "path": "/textures/mossy_rock/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_ao_1k.jpg",
+          "bytes": 533103,
+          "format": "jpg"
+        },
+        "displacement": {
+          "path": "/textures/mossy_rock/displacement.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/mossy_rock/mossy_rock_disp_1k.jpg",
+          "bytes": 208904,
+          "format": "jpg"
+        }
+      }
+    },
+    {
+      "id": "cliff_side",
+      "resolution": "1k",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/cliff_side",
+      "maps": {
+        "albedo": {
+          "path": "/textures/cliff_side/albedo.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_diff_1k.jpg",
+          "bytes": 859756,
+          "format": "jpg"
+        },
+        "normal": {
+          "path": "/textures/cliff_side/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_nor_gl_1k.jpg",
+          "bytes": 1007837,
+          "format": "jpg"
+        },
+        "roughness": {
+          "path": "/textures/cliff_side/roughness.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_rough_1k.jpg",
+          "bytes": 422579,
+          "format": "jpg"
+        },
+        "ao": {
+          "path": "/textures/cliff_side/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_ao_1k.jpg",
+          "bytes": 412993,
+          "format": "jpg"
+        },
+        "displacement": {
+          "path": "/textures/cliff_side/displacement.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/cliff_side/cliff_side_disp_1k.jpg",
+          "bytes": 210785,
+          "format": "jpg"
+        }
+      }
+    },
+    {
+      "id": "brown_mud_leaves_01",
+      "resolution": "1k",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/brown_mud_leaves_01",
+      "maps": {
+        "albedo": {
+          "path": "/textures/brown_mud_leaves_01/albedo.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_diff_1k.jpg",
+          "bytes": 1206953,
+          "format": "jpg"
+        },
+        "normal": {
+          "path": "/textures/brown_mud_leaves_01/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_nor_gl_1k.jpg",
+          "bytes": 1486072,
+          "format": "jpg"
+        },
+        "roughness": {
+          "path": "/textures/brown_mud_leaves_01/roughness.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_rough_1k.jpg",
+          "bytes": 644332,
+          "format": "jpg"
+        },
+        "ao": {
+          "path": "/textures/brown_mud_leaves_01/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_ao_1k.jpg",
+          "bytes": 1031682,
+          "format": "jpg"
+        },
+        "displacement": {
+          "path": "/textures/brown_mud_leaves_01/displacement.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_mud_leaves_01/brown_mud_leaves_01_disp_1k.jpg",
+          "bytes": 582098,
+          "format": "jpg"
+        }
+      }
+    },
+    {
+      "id": "green_metal_rust",
+      "resolution": "1k",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/green_metal_rust",
+      "maps": {
+        "albedo": {
+          "path": "/textures/green_metal_rust/albedo.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_diff_1k.jpg",
+          "bytes": 212088,
+          "format": "jpg"
+        },
+        "normal": {
+          "path": "/textures/green_metal_rust/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_nor_gl_1k.jpg",
+          "bytes": 121379,
+          "format": "jpg"
+        },
+        "roughness": {
+          "path": "/textures/green_metal_rust/roughness.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_rough_1k.jpg",
+          "bytes": 124360,
+          "format": "jpg"
+        },
+        "ao": {
+          "path": "/textures/green_metal_rust/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_ao_1k.jpg",
+          "bytes": 354331,
+          "format": "jpg"
+        },
+        "displacement": {
+          "path": "/textures/green_metal_rust/displacement.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/green_metal_rust/green_metal_rust_disp_1k.jpg",
+          "bytes": 355245,
+          "format": "jpg"
+        }
+      }
+    },
+    {
+      "id": "brown_leather",
+      "resolution": "1k",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/brown_leather",
+      "maps": {
+        "albedo": {
+          "path": "/textures/brown_leather/albedo.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_albedo_1k.jpg",
+          "bytes": 503348,
+          "format": "jpg"
+        },
+        "normal": {
+          "path": "/textures/brown_leather/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_nor_gl_1k.jpg",
+          "bytes": 863280,
+          "format": "jpg"
+        },
+        "roughness": {
+          "path": "/textures/brown_leather/roughness.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_rough_1k.jpg",
+          "bytes": 686142,
+          "format": "jpg"
+        },
+        "ao": {
+          "path": "/textures/brown_leather/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_ao_1k.jpg",
+          "bytes": 421319,
+          "format": "jpg"
+        },
+        "displacement": {
+          "path": "/textures/brown_leather/displacement.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/brown_leather/brown_leather_disp_1k.jpg",
+          "bytes": 359644,
+          "format": "jpg"
+        }
+      }
+    },
+    {
+      "id": "bark_brown_02",
+      "resolution": "1k",
+      "license": "CC0-1.0",
+      "source": "https://polyhaven.com/a/bark_brown_02",
+      "maps": {
+        "albedo": {
+          "path": "/textures/bark_brown_02/albedo.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_diff_1k.jpg",
+          "bytes": 659592,
+          "format": "jpg"
+        },
+        "normal": {
+          "path": "/textures/bark_brown_02/normal.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_nor_gl_1k.jpg",
+          "bytes": 1015623,
+          "format": "jpg"
+        },
+        "roughness": {
+          "path": "/textures/bark_brown_02/roughness.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_rough_1k.jpg",
+          "bytes": 337946,
+          "format": "jpg"
+        },
+        "ao": {
+          "path": "/textures/bark_brown_02/ao.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_ao_1k.jpg",
+          "bytes": 514586,
+          "format": "jpg"
+        },
+        "displacement": {
+          "path": "/textures/bark_brown_02/displacement.jpg",
+          "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/bark_brown_02/bark_brown_02_disp_1k.jpg",
+          "bytes": 176442,
+          "format": "jpg"
+        }
+      }
+    }
+  ]
+}
