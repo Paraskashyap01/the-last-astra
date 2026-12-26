@@ -83,6 +83,8 @@ export const DEFAULT_SETTINGS: GameSettings = {
   muted: false,
   mouseSensitivity: 1.0,
   cameraShakeIntensity: 0.7,
+  reducedFlash: false,
+  subtitleLanguage: 'english',
   fullscreen: false,
 };
 
@@ -132,6 +134,16 @@ export function loadSavedSettings(): GameSettings {
         typeof parsed.cameraShakeIntensity === 'number'
           ? Math.min(1, Math.max(0, parsed.cameraShakeIntensity))
           : DEFAULT_SETTINGS.cameraShakeIntensity,
+      reducedFlash:
+        typeof parsed.reducedFlash === 'boolean'
+          ? parsed.reducedFlash
+          : DEFAULT_SETTINGS.reducedFlash,
+      subtitleLanguage:
+        parsed.subtitleLanguage === 'english' ||
+        parsed.subtitleLanguage === 'hindi' ||
+        parsed.subtitleLanguage === 'off'
+          ? parsed.subtitleLanguage
+          : DEFAULT_SETTINGS.subtitleLanguage,
       fullscreen: false,
     };
   } catch {

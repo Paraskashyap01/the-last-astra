@@ -3,6 +3,7 @@ import {
   GraphicsPreset,
   ParticleDensity,
   ShadowQuality,
+  SubtitleLanguage,
 } from '../types/game';
 import { soundEngine } from '../audio/SoundEngine';
 
@@ -19,6 +20,7 @@ interface SettingsScreenProps {
 const PRESETS: GraphicsPreset[] = ['low', 'medium', 'high', 'ultra'];
 const SHADOWS: ShadowQuality[] = ['off', 'low', 'medium', 'high'];
 const PARTICLES: ParticleDensity[] = ['low', 'medium', 'high', 'ultra'];
+const SUBTITLES: SubtitleLanguage[] = ['english', 'hindi', 'off'];
 
 function SegmentedRow<T extends string>({
   label,
@@ -258,6 +260,19 @@ export function SettingsScreen({
               : `${Math.round(settings.cameraShakeIntensity * 100)}%`
           }
           onChange={(v) => onUpdate('cameraShakeIntensity', v)}
+        />
+
+        <SegmentedRow
+          label="SUBTITLES"
+          options={SUBTITLES}
+          value={settings.subtitleLanguage}
+          onChange={(v) => onUpdate('subtitleLanguage', v)}
+        />
+
+        <ToggleRow
+          label="REDUCED FLASH"
+          value={settings.reducedFlash}
+          onChange={(v) => onUpdate('reducedFlash', v)}
         />
 
         <div className="flex items-center justify-between py-3 border-b border-white/[0.06]">

@@ -19,6 +19,7 @@ import { MovementState } from './AnimationStateMachine';
 import { TraversalDebugState, TraversalSystem } from './TraversalSystem';
 import { Player, PlayerVisualHandle } from './Player';
 import { PlayerAnimName } from './PlayerAnimations';
+import { weaponManager } from '../weapons/WeaponManager';
 
 interface PlayerControllerProps {
   mouseSensitivity: number;
@@ -29,6 +30,10 @@ interface PlayerControllerProps {
   isCrouchingRef: React.MutableRefObject<boolean>;
   isSprintingRef: React.MutableRefObject<boolean>;
   traversalDebugRef: React.MutableRefObject<TraversalDebugState>;
+  playerYawRef?: React.MutableRefObject<number>;
+  interactHeldRef?: React.MutableRefObject<boolean>;
+  groundedOutRef?: React.MutableRefObject<boolean>;
+  onRegisterSyncBody?: (fn: (pos: THREE.Vector3, yaw: number) => void) => void;
   onPlayerVisualReady: (getter: () => PlayerVisualHandle | null) => void;
   onInteractRequest: () => void;
 }
@@ -79,6 +84,10 @@ export function PlayerController({
   isCrouchingRef,
   isSprintingRef,
   traversalDebugRef,
+  playerYawRef,
+  interactHeldRef,
+  groundedOutRef,
+  onRegisterSyncBody,
   onPlayerVisualReady,
   onInteractRequest,
 }: PlayerControllerProps) {
@@ -127,6 +136,27 @@ export function PlayerController({
   useEffect(() => {
     onPlayerVisualReady(getVisual);
   }, [getVisual, onPlayerVisualReady]);
+
+  // Expose synchronous body warp helper for WeaponAcquisition cinematic
+  useEffect(() => {
+    if (!onRegisterSyncBody) return;
+    onRegisterSyncBody((pos: THREE.Vector3, yaw: number) => {
+      playerPosRef.current.copy(pos);
+      yawRef.current = yaw;
+      if (playerYawRef) playerYawRef.current = yaw;
+      velRef.current.set(0, 0, 0);
+      if (visualGroupRef.current) {
+        visualGroupRef.current.position.copy(pos);
+        visualGroupRef.current.rotation.y = yaw;
+      }
+      const b = bodyRef.current;
+      if (b) {
+        const capOffset = MOVEMENT_CONFIG.standHalfHeight + MOVEMENT_CONFIG.capsuleRadius;
+        b.setTranslation({ x: pos.x, y: pos.y + capOffset, z: pos.z }, true);
+        b.setNextKinematicTranslation({ x: pos.x, y: pos.y + capOffset, z: pos.z });
+      }
+    });
+  }, [onRegisterSyncBody, playerPosRef, playerYawRef]);
 
   // Pooled dust/splash & expanding puddle ripple instanced meshes
   const { dustGeo, dustMat, rippleGeo, rippleMat } = useMemo(() => {
@@ -212,16 +242,39 @@ export function PlayerController({
 
   // Initialize physics controller & input
   useEffect(() => {
-    playerPosRef.current.set(...TEMPLE_SPAWN.position);
-    cameraRigRef.current.yaw = TEMPLE_SPAWN.cameraYaw;
+    const pendingSpawn = useGameStore.getState().pendingLoadSpawn;
+    const startPos: readonly [number, number, number] = pendingSpawn
+      ? pendingSpawn.position
+      : TEMPLE_SPAWN.position;
+    const startYaw = pendingSpawn ? pendingSpawn.yaw : TEMPLE_SPAWN.playerYaw;
+    const startCamYaw = pendingSpawn ? pendingSpawn.yaw + Math.PI : TEMPLE_SPAWN.cameraYaw;
+    if (pendingSpawn) {
+      useGameStore.getState().consumePendingLoadSpawn();
+    }
+
+    playerPosRef.current.set(startPos[0], startPos[1], startPos[2]);
+    if (bodyRef.current) {
+      const capOffset = MOVEMENT_CONFIG.standHalfHeight + MOVEMENT_CONFIG.capsuleRadius;
+      bodyRef.current.setTranslation(
+        { x: startPos[0], y: startPos[1] + capOffset, z: startPos[2] },
+        true,
+      );
+      bodyRef.current.setNextKinematicTranslation({
+        x: startPos[0],
+        y: startPos[1] + capOffset,
+        z: startPos[2],
+      });
+    }
+    cameraRigRef.current.yaw = startCamYaw;
     cameraRigRef.current.pitch = TEMPLE_SPAWN.cameraPitch;
     cameraRigRef.current.distance = CAMERA_SETTINGS.defaultDistance;
     cameraRigRef.current.currentDist = CAMERA_SETTINGS.defaultDistance;
     cameraRigRef.current.shoulderSide = 1;
     cameraRigRef.current.currentShoulder = CAMERA_SETTINGS.shoulderOffset;
-    yawRef.current = TEMPLE_SPAWN.playerYaw;
-    prevYawRef.current = TEMPLE_SPAWN.playerYaw;
-    lastCamYawForTurnRef.current = TEMPLE_SPAWN.cameraYaw;
+    yawRef.current = startYaw;
+    if (playerYawRef) playerYawRef.current = startYaw;
+    prevYawRef.current = startYaw;
+    lastCamYawForTurnRef.current = startCamYaw;
     velRef.current.set(0, 0, 0);
     staminaRef.current.reset();
     traversalRef.current.cancel();
@@ -243,7 +296,9 @@ export function PlayerController({
       onPointerLockChange: (locked) => useGameStore.getState().setPointerLocked(locked),
       onEscape: () => {
         const gs = useGameStore.getState();
+        if (gs.gameState === 'WEAPON_ACQUISITION_CINEMATIC') return;
         if (gs.gameState === 'INTERACTION') gs.endInteraction();
+        else if (gs.gateMessageVisible) gs.setGateMessageVisible(false);
         else if (gs.gameState === 'GAMEPLAY') {
           input.exitPointerLock();
           gs.pauseGame();
@@ -283,7 +338,7 @@ export function PlayerController({
         controllerRef.current = null;
       }
     };
-  }, [gl.domElement, world, cameraRigRef, playerPosRef, playerColliderRef, isCrouchingRef, isSprintingRef]);
+  }, [gl.domElement, world, cameraRigRef, playerPosRef, playerYawRef, playerColliderRef, isCrouchingRef, isSprintingRef]);
 
   useFrame((_state, delta) => {
     const dt = Number.isFinite(delta) ? Math.min(Math.max(delta, 0), 0.05) : 0;
@@ -375,14 +430,48 @@ export function PlayerController({
     }
 
     if (gameState === 'PAUSED' || gameState === 'CHAPTER_INTRO' || gameState === 'SETTINGS') {
+      if (interactHeldRef) interactHeldRef.current = false;
+      return;
+    }
+
+    const windBoost = gs.environmentFlags.windStrengthened ? 0.85 : 0;
+
+    // WEAPON_ACQUISITION_CINEMATIC: disable gameplay controls, keep skeletal overrides/markings/cloth alive!
+    if (gameState === 'WEAPON_ACQUISITION_CINEMATIC') {
+      if (interactHeldRef) interactHeldRef.current = false;
+      if (groundedOutRef) groundedOutRef.current = true;
+      if (playerYawRef) yawRef.current = playerYawRef.current;
+      if (visualGroupRef.current) {
+        visualGroupRef.current.position.copy(playerPosRef.current);
+        visualGroupRef.current.rotation.y = yawRef.current;
+      }
+      visual?.updateRig({
+        dt,
+        state: 'IDLE',
+        horizSpeed: 0,
+        vertVel: 0,
+        isMovingBackward: false,
+        isCrouching: false,
+        hasInput: false,
+        worldVel: velRef.current.set(0, 0, 0),
+        playerPos: playerPosRef.current,
+        playerYaw: yawRef.current,
+        world,
+        rapier,
+        excludeCollider: playerColliderRef.current,
+        ikGlobalWeight: 1,
+        windBoost: 0.72,
+      });
       return;
     }
 
     // INTERACTION mode: reverent facing toward DIVYADHANU
     if (gameState === 'INTERACTION') {
+      if (interactHeldRef) interactHeldRef.current = false;
       const [bx, , bz] = SCENE_LAYOUT.pedestalPos;
       const toBowYaw = Math.atan2(bx - playerPosRef.current.x, bz - playerPosRef.current.z);
       yawRef.current = dampAngle(yawRef.current, toBowYaw, 6, dt);
+      if (playerYawRef) playerYawRef.current = yawRef.current;
       visual?.updateRig({
         dt,
         state: 'INTERACTING',
@@ -398,6 +487,7 @@ export function PlayerController({
         rapier,
         excludeCollider: playerColliderRef.current,
         ikGlobalWeight: 1,
+        windBoost,
       });
       return;
     }
@@ -421,7 +511,13 @@ export function PlayerController({
         CAMERA_SETTINGS.maxDistance,
       );
     }
+    if (interactHeldRef) interactHeldRef.current = inp.interactHeld;
+    if (groundedOutRef) groundedOutRef.current = groundedRef.current;
     if (inp.interactPressed) onInteractRequest();
+    if (gs.bowAcquired) {
+      if (inp.equipPressed) weaponManager.startEquip();
+      if (inp.stowPressed) weaponManager.startStow();
+    }
 
     // Update live debug toggle on skeleton helper
     visual?.setSkeletonVisible(gs.debugSkeleton);
@@ -457,9 +553,11 @@ export function PlayerController({
         rapier,
         excludeCollider: playerColliderRef.current,
         ikGlobalWeight: 0,
+        windBoost,
       });
 
       if (!stillRunning) {
+        if (gs.bowAcquired) weaponManager.exitTwoHandTraversal();
         const surf = getSurfaceAtPosition(playerPosRef.current.x, playerPosRef.current.z);
         playerAudio.playLand(surf, 3.2);
         spawnDust(playerPosRef.current.x, playerPosRef.current.y, playerPosRef.current.z, 5, surf === 'water', 0.9);
@@ -472,13 +570,15 @@ export function PlayerController({
     const isMovingInput = _wishDir.lengthSq() > 0.01;
     if (isMovingInput) gs.markTutorialStep('moved');
 
-    // Objective check near sacred altar
+    // Chapter I objective progression near sacred altar
     const distToAltar = Math.hypot(
       playerPosRef.current.x - SCENE_LAYOUT.pedestalPos[0],
       playerPosRef.current.z - SCENE_LAYOUT.pedestalPos[2],
     );
-    if (gs.objective === 'approach_altar' && distToAltar <= 5.2) {
-      gs.setObjective('examine_bow');
+    if (gs.objective === 'explore_temple' && (distToAltar <= 11.5 || playerPosRef.current.z < 9.5)) {
+      gs.advanceObjective('approach_altar');
+    } else if (gs.objective === 'approach_altar' && distToAltar <= 5.2) {
+      gs.advanceObjective('examine_bow');
     }
 
     if (dodgeCooldownRef.current > 0) dodgeCooldownRef.current = Math.max(0, dodgeCooldownRef.current - dt);
@@ -633,6 +733,7 @@ export function PlayerController({
 
       if (plan) {
         input.consumeJumpBuffer();
+        if (gs.bowAcquired) weaponManager.enterTwoHandTraversal();
         traversal.start(plan);
         isCrouchingRef.current = false;
         visual?.triggerOneShot(plan.kind === 'vault' ? 'Vault' : 'ClimbLedge', plan.duration);
@@ -765,7 +866,9 @@ export function PlayerController({
       rapier,
       excludeCollider: playerColliderRef.current,
       ikGlobalWeight,
+      windBoost,
     });
+    if (playerYawRef) playerYawRef.current = yawRef.current;
 
     // Subtle directional turn leaning & breathing bob
     const yawRate = (yawRef.current - prevYawRef.current) / Math.max(dt, 0.001);
@@ -874,7 +977,17 @@ export function PlayerController({
         rotation={[0, TEMPLE_SPAWN.playerYaw, 0]}
         name="player_veer_visual"
       >
-        <Player ref={playerVisualRef} maxAnisotropy={maxAnisotropy} />
+        <Player
+          ref={playerVisualRef}
+          maxAnisotropy={maxAnisotropy}
+          onReady={() => {
+            const st = useGameStore.getState();
+            if (st.bowAcquired) {
+              playerVisualRef.current?.setMarkingsState('DORMANT');
+              playerVisualRef.current?.setMarkingsProgress(1);
+            }
+          }}
+        />
       </group>
 
       {/* Pooled footstep dust/splash particles */}

@@ -23,6 +23,8 @@ export function DivineParticles({ particleMultiplier, awakeningRef }: DivinePart
 
   const sparkRef = useRef<THREE.Points>(null);
   const pullRef = useRef<THREE.Points>(null);
+  const sparkMatRef = useRef<THREE.PointsMaterial>(null);
+  const pullMatRef = useRef<THREE.PointsMaterial>(null);
 
   const { sparkGeo, sparkMeta } = useMemo(() => {
     const rng = createSeededRandom(7301);
@@ -84,6 +86,10 @@ export function DivineParticles({ particleMultiplier, awakeningRef }: DivinePart
     const pull = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.particleInwardPull, 0, 1) : 0;
     const surge = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.limbEnergy, 0, 1) : 0;
     const rise = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.bowRise, 0, 1) : 0;
+    const detached = Boolean(awakeningRef?.current.bowDetached);
+
+    if (sparkMatRef.current) sparkMatRef.current.opacity = detached ? 0.16 : 0.74;
+    if (pullMatRef.current) pullMatRef.current.opacity = detached ? 0.08 : 0.52;
 
     const [px, , pz] = SCENE_LAYOUT.pedestalPos;
     const bowY = SCENE_LAYOUT.bowBaseY + rise * 0.2;
@@ -129,6 +135,7 @@ export function DivineParticles({ particleMultiplier, awakeningRef }: DivinePart
     <group name="divine_particles">
       <points ref={sparkRef} geometry={sparkGeo} frustumCulled={false}>
         <pointsMaterial
+          ref={sparkMatRef}
           map={glowTex}
           size={0.072}
           color="#ffda82"
@@ -141,6 +148,7 @@ export function DivineParticles({ particleMultiplier, awakeningRef }: DivinePart
       </points>
       <points ref={pullRef} geometry={pullGeo} frustumCulled={false}>
         <pointsMaterial
+          ref={pullMatRef}
           map={glowTex}
           size={0.052}
           color="#f5c66c"

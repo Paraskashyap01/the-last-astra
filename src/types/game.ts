@@ -14,6 +14,8 @@ export type ShadowQuality = 'off' | 'low' | 'medium' | 'high';
 
 export type ParticleDensity = 'low' | 'medium' | 'high' | 'ultra';
 
+export type SubtitleLanguage = 'english' | 'hindi' | 'off';
+
 export interface GameSettings {
   preset: GraphicsPreset;
   renderScale: number; // 0.5 - 1.5
@@ -25,6 +27,8 @@ export interface GameSettings {
   muted: boolean;
   mouseSensitivity: number; // 0.2 - 2.0
   cameraShakeIntensity: number; // 0 - 1
+  reducedFlash: boolean;
+  subtitleLanguage: SubtitleLanguage;
   fullscreen: boolean;
 }
 

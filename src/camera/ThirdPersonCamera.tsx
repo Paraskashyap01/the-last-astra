@@ -59,6 +59,7 @@ export function ThirdPersonCamera({
   const { world, rapier } = useRapier();
   const lookTargetRef = useRef(new THREE.Vector3());
   const timeRef = useRef(0);
+  const wasInCinematicRef = useRef(false);
 
   useEffect(() => {
     const pCam = camera as THREE.PerspectiveCamera;
@@ -77,6 +78,30 @@ export function ThirdPersonCamera({
     const gameState = useGameStore.getState().gameState;
     const rig = rigRef.current;
     const pCam = camera as THREE.PerspectiveCamera;
+
+    // Yield entirely to Phase 2.2 CinematicCamera during WEAPON_ACQUISITION_CINEMATIC
+    if (gameState === 'WEAPON_ACQUISITION_CINEMATIC') {
+      wasInCinematicRef.current = true;
+      return;
+    }
+
+    // Seamless handoff immediately after Shot 9 or skip
+    if (wasInCinematicRef.current) {
+      wasInCinematicRef.current = false;
+      const pPos = playerPosRef.current;
+      rig.yaw = 0;
+      rig.pitch = 0.16;
+      rig.distance = CAMERA_SETTINGS.defaultDistance;
+      rig.currentDist = CAMERA_SETTINGS.defaultDistance;
+      rig.shoulderSide = 1;
+      rig.currentShoulder = CAMERA_SETTINGS.shoulderOffset;
+      rig.smoothTarget.set(
+        pPos.x + CAMERA_SETTINGS.shoulderOffset,
+        pPos.y + CAMERA_SETTINGS.targetHeightStand,
+        pPos.z,
+      );
+      lookTargetRef.current.copy(rig.smoothTarget);
+    }
 
     // Gentle reverent focus on DIVYADHANU during bow examination
     if (gameState === 'INTERACTION') {

@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { SCENE_LAYOUT } from '../config/sceneLayout';
 import { AwakeningState, DIVINE_WEAPON_IDENTITY } from '../config/astraConfig';
+import { useGameStore } from '../stores/gameStore';
+import { weaponManager } from './WeaponManager';
 import { getWeaponMaterials } from './WeaponMaterials';
 import { BowLimbs } from './BowLimbs';
 import { BowGrip } from './BowGrip';
@@ -12,7 +14,7 @@ import { EnergyString } from './EnergyString';
 export interface DivineBowProps {
   maxAnisotropy?: number;
   awakeningRef?: React.MutableRefObject<AwakeningState>;
-  /** Set true when attaching DIVYADHANU directly to the playable character's hand later */
+  /** Set true when rendering standalone in an isolated viewer */
   standalone?: boolean;
   /** Prepared draw factor (0..1) for future archery gameplay */
   drawAmount?: number;
@@ -23,22 +25,27 @@ export interface DivineBowProps {
 }
 
 /**
- * DIVYADHANU — Reusable legendary ancient Indian celestial recurve bow.
- * Crafted from dark celestial bronze, weathered antique gold filigree, forged dark iron,
- * hand-wrapped real Poly Haven leather, floating faceted amber crystal heartstone,
- * engraved internal energy channels, and a taut supernatural bowstring.
+ * DIVYADHANU — Single authoritative legendary celestial recurve bow.
+ * On pedestal: hovers gently above SacredPedestal with subtle breathing levitation.
+ * During acquisition/gameplay: transform is controlled directly by WeaponAcquisition / BowEquipment
+ * so ZERO duplicate bow meshes are ever created.
  */
-export function DivineBow({
-  maxAnisotropy = 8,
-  awakeningRef,
-  standalone = false,
-  drawAmount = 0,
-  disableEffects = false,
-  boundsRef,
-}: DivineBowProps) {
+export const DivineBow = forwardRef<THREE.Group | null, DivineBowProps>(function DivineBow(
+  {
+    maxAnisotropy = 8,
+    awakeningRef,
+    standalone = false,
+    drawAmount = 0,
+    disableEffects = false,
+    boundsRef,
+  },
+  forwardedRef,
+) {
   const bowGroupRef = useRef<THREE.Group>(null);
   const timeRef = useRef(0);
   const materials = useMemo(() => getWeaponMaterials(maxAnisotropy), [maxAnisotropy]);
+
+  useImperativeHandle(forwardedRef, () => bowGroupRef.current as THREE.Group, []);
 
   // Seed initial finite world bounding box immediately for camera framing calculations
   useEffect(() => {
@@ -55,13 +62,25 @@ export function DivineBow({
     const group = bowGroupRef.current;
     if (!group || standalone) return;
 
+    const gs = useGameStore.getState();
+    const onPedestal =
+      !gs.bowAcquired &&
+      gs.gameState !== 'WEAPON_ACQUISITION_CINEMATIC' &&
+      weaponManager.state.socket === 'PEDESTAL' &&
+      !weaponManager.state.inFlight;
+
+    if (!onPedestal) return;
+
     const rise = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.bowRise, 0, 1) : 0;
     const pulse = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.crystalGlow, 0, 1) : 0;
 
-    // Subtle breathing levitation (~42cm above pedestal top, never intersecting) + 20cm awakening rise
+    // Ensure clean pedestal XZ and scale when returned to main menu or restarted chapter
+    group.position.x = SCENE_LAYOUT.pedestalPos[0];
+    group.position.z = SCENE_LAYOUT.pedestalPos[2];
     const hoverY =
       Math.sin(t * 0.95) * 0.032 + rise * DIVINE_WEAPON_IDENTITY.awakeningRiseMeters;
     group.position.y = SCENE_LAYOUT.bowBaseY + hoverY;
+    group.scale.setScalar(1);
 
     // Keep the regal 3/4 profile facing the main menu camera (NO 360° spinning!)
     group.rotation.y = 0.42 + Math.sin(t * 0.34) * 0.14 + pulse * 0.04;
@@ -70,7 +89,6 @@ export function DivineBow({
 
     if (boundsRef) {
       group.updateWorldMatrix(true, false);
-      // Use deterministic local half-extents centered on live bow position for zero per-frame Box3 walk cost
       boundsRef.current.min.set(group.position.x - 0.55, group.position.y - 0.94, group.position.z - 0.45);
       boundsRef.current.max.set(group.position.x + 0.55, group.position.y + 0.94, group.position.z + 0.45);
     }
@@ -106,4 +124,4 @@ export function DivineBow({
       />
     </group>
   );
-}
+});

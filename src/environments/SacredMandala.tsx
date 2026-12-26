@@ -31,14 +31,15 @@ export function SacredMandala({ awakeningRef }: SacredMandalaProps) {
     timeRef.current += dt;
     const t = timeRef.current;
     const aw = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.mandalaGlow, 0, 1) : 0;
+    const detached = Boolean(awakeningRef?.current.bowDetached);
 
     engravedMat.uniforms.uTime.value = t;
     engravedMat.uniforms.uAwakening.value = aw;
-    engravedMat.uniforms.uIntensity.value = 0.9 + aw * 1.4;
+    engravedMat.uniforms.uIntensity.value = detached ? 0.38 + aw * 0.45 : 0.9 + aw * 1.4;
 
-    projMat.uniforms.uTime.value = t * (1 + aw * 0.9);
+    projMat.uniforms.uTime.value = t * (detached ? 0.45 : 1 + aw * 0.9);
     projMat.uniforms.uAwakening.value = aw;
-    projMat.uniforms.uIntensity.value = 0.72 + aw * 1.3;
+    projMat.uniforms.uIntensity.value = detached ? 0.22 + aw * 0.32 : 0.72 + aw * 1.3;
   });
 
   const [px, py, pz] = SCENE_LAYOUT.pedestalPos;

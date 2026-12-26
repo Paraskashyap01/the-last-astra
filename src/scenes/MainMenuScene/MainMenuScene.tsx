@@ -149,6 +149,7 @@ export function MainMenuScene({
   const perfRef = useRef<AdaptivePerformanceMonitor | null>(null);
   const awakeningRef = useRef(createInitialAwakeningState());
   const bowBoundsRef = useRef(new THREE.Box3());
+  const bowObjectRef = useRef<THREE.Group | null>(null);
   const hemiRef = useRef<THREE.HemisphereLight>(null);
   const sunLightRef = useRef<THREE.DirectionalLight>(null);
   const fillLightRef = useRef<THREE.DirectionalLight>(null);
@@ -166,6 +167,7 @@ export function MainMenuScene({
     gameState === 'GAMEPLAY' ||
     gameState === 'PAUSED' ||
     gameState === 'INTERACTION' ||
+    gameState === 'WEAPON_ACQUISITION_CINEMATIC' ||
     (gameState === 'SETTINGS' && settingsReturnState === 'PAUSED');
 
   useEffect(() => {
@@ -288,14 +290,15 @@ export function MainMenuScene({
       {/* Layered Environment: Himalayas -> Temple Floor & Puddles -> Temple Ruins -> Props/Fire/Bells/Flags -> Vegetation/Pines */}
       <HimalayanBackdrop maxAnisotropy={maxAniso} />
       <TempleFloor maxAnisotropy={maxAniso} showMenuContactShadow={!gameplayMounted} />
-      <TemplePillars maxAnisotropy={maxAniso} />
+      <TemplePillars maxAnisotropy={maxAniso} awakeningRef={awakeningRef} />
       <TempleProps maxAnisotropy={maxAniso} awakeningRef={awakeningRef} />
       <Vegetation grassCount={presetCfg.grassCount} maxAnisotropy={maxAniso} />
 
-      {/* Hero Sanctum: Engraved Mandala, Octagonal Pedestal w/ 8 Dormant Astra Slots, DIVYADHANU */}
+      {/* Hero Sanctum: Engraved Mandala, Octagonal Pedestal w/ 8 Dormant Astra Slots, SINGLE DIVYADHANU */}
       <SacredMandala awakeningRef={awakeningRef} />
       <SacredPedestal maxAnisotropy={maxAniso} awakeningRef={awakeningRef} />
       <DivineBow
+        ref={bowObjectRef}
         maxAnisotropy={maxAniso}
         awakeningRef={awakeningRef}
         boundsRef={bowBoundsRef}
@@ -307,8 +310,11 @@ export function MainMenuScene({
       ) : (
         <GameplayScene
           key={`gameplay_session_${sessionId}`}
+          bowRef={bowObjectRef}
           mouseSensitivity={settings.mouseSensitivity}
           cameraShakeIntensity={settings.cameraShakeIntensity}
+          reducedFlash={settings.reducedFlash}
+          subtitleLanguage={settings.subtitleLanguage}
           maxAnisotropy={maxAniso}
           awakeningRef={awakeningRef}
         />

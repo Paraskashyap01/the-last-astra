@@ -12,6 +12,9 @@ export interface InputFrameState {
   dodgeBuffered: boolean;
   crouchToggled: boolean;
   interactPressed: boolean;
+  interactHeld: boolean;
+  equipPressed: boolean;
+  stowPressed: boolean;
   lookDeltaX: number;
   lookDeltaY: number;
   zoomDelta: number;
@@ -24,6 +27,8 @@ export class PlayerInput {
   private dodgeBufferTimer = 0;
   private crouchTogglePending = false;
   private interactPending = false;
+  private equipPending = false;
+  private stowPending = false;
   private lookX = 0;
   private lookY = 0;
   private zoomDelta = 0;
@@ -93,6 +98,8 @@ export class PlayerInput {
     this.dodgeBufferTimer = 0;
     this.crouchTogglePending = false;
     this.interactPending = false;
+    this.equipPending = false;
+    this.stowPending = false;
     this.lookX = 0;
     this.lookY = 0;
     this.zoomDelta = 0;
@@ -167,6 +174,9 @@ export class PlayerInput {
       dodgeBuffered: this.dodgeBufferTimer > 0,
       crouchToggled: this.crouchTogglePending,
       interactPressed: this.interactPending,
+      interactHeld: this.keys.has('KeyE'),
+      equipPressed: this.equipPending,
+      stowPressed: this.stowPending,
       lookDeltaX: this.lookX,
       lookDeltaY: this.lookY,
       zoomDelta: this.zoomDelta,
@@ -176,6 +186,8 @@ export class PlayerInput {
     // Consume edge events and accumulated pointer deltas
     this.crouchTogglePending = false;
     this.interactPending = false;
+    this.equipPending = false;
+    this.stowPending = false;
     this.lookX = 0;
     this.lookY = 0;
     this.zoomDelta = 0;
@@ -216,6 +228,10 @@ export class PlayerInput {
         this.crouchTogglePending = true;
       } else if (code === 'KeyE') {
         this.interactPending = true;
+      } else if (code === 'Digit1') {
+        this.equipPending = true;
+      } else if (code === 'KeyX') {
+        this.stowPending = true;
       } else if (code === 'KeyV') {
         this.onShoulderSwitchCb?.();
       }

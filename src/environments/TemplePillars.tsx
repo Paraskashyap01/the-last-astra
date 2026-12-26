@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { ensureAOChannel, getPolyHavenPBR, getSaffronBannerTexture, LoadedPBRSet } from '../utils/pbrLoader';
 import { getContactShadowTexture } from '../utils/textures';
+import { AwakeningState } from '../config/astraConfig';
 
 interface PillarGeometries {
   flutedShaft: THREE.BufferGeometry;
@@ -139,22 +140,28 @@ function HangingBell({
   bellGeo,
   metalTex,
   seed,
+  awakeningRef,
 }: {
   position: [number, number, number];
   chainLen: number;
   bellGeo: THREE.BufferGeometry;
   metalTex: LoadedPBRSet;
   seed: number;
+  awakeningRef?: React.MutableRefObject<AwakeningState>;
 }) {
   const pivotRef = useRef<THREE.Group>(null);
   const timeRef = useRef(0);
 
   useFrame((_state, delta) => {
     const dt = Number.isFinite(delta) ? Math.min(Math.max(delta, 0), 0.05) : 0;
-    timeRef.current += dt;
+    const swing = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.bellSwing, 0, 1) : 0;
+    const wind = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.postWindBoost, 0, 1) : 0;
+    timeRef.current += dt * (1 + swing * 1.9 + wind * 0.35);
     if (pivotRef.current) {
-      pivotRef.current.rotation.z = Math.sin(timeRef.current * 0.9 + seed) * 0.045;
-      pivotRef.current.rotation.x = Math.cos(timeRef.current * 0.7 + seed * 1.4) * 0.025;
+      const ampZ = 0.045 + swing * 0.28 + wind * 0.04;
+      const ampX = 0.025 + swing * 0.14 + wind * 0.02;
+      pivotRef.current.rotation.z = Math.sin(timeRef.current * 0.9 + seed) * ampZ;
+      pivotRef.current.rotation.x = Math.cos(timeRef.current * 0.7 + seed * 1.4) * ampX;
     }
   });
 
@@ -184,11 +191,13 @@ function SaffronFlag({
   scale = 1,
   seed,
   bannerTex,
+  awakeningRef,
 }: {
   position: [number, number, number];
   scale?: number;
   seed: number;
   bannerTex: THREE.CanvasTexture;
+  awakeningRef?: React.MutableRefObject<AwakeningState>;
 }) {
   const mat = useMemo(() => {
     const m = new THREE.MeshStandardMaterial({
@@ -220,7 +229,9 @@ function SaffronFlag({
   const timeRef = useRef(0);
   useFrame((_state, delta) => {
     const dt = Number.isFinite(delta) ? Math.min(Math.max(delta, 0), 0.05) : 0;
-    timeRef.current += dt;
+    const wind = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.postWindBoost, 0, 1) : 0;
+    const swing = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.bellSwing, 0, 1) : 0;
+    timeRef.current += dt * (1 + wind * 0.65 + swing * 0.85);
     if (mat.userData.shader) mat.userData.shader.uniforms.uTime.value = timeRef.current;
   });
 
@@ -558,7 +569,13 @@ function CarvedPillar({
   );
 }
 
-export function TemplePillars({ maxAnisotropy = 8 }: { maxAnisotropy?: number }) {
+export function TemplePillars({
+  maxAnisotropy = 8,
+  awakeningRef,
+}: {
+  maxAnisotropy?: number;
+  awakeningRef?: React.MutableRefObject<AwakeningState>;
+}) {
   const stoneTex = useMemo(() => getPolyHavenPBR('mossy_sandstone', 1, 2, maxAnisotropy), [maxAnisotropy]);
   const blockTex = useMemo(() => getPolyHavenPBR('large_sandstone_blocks', 2, 1, maxAnisotropy), [maxAnisotropy]);
   const ruinTex = useMemo(() => getPolyHavenPBR('medieval_blocks_02', 2, 1, maxAnisotropy), [maxAnisotropy]);
@@ -645,12 +662,12 @@ export function TemplePillars({ maxAnisotropy = 8 }: { maxAnisotropy?: number })
         </mesh>
 
         {/* Hanging patinated brass temple bells swaying inside the gateway */}
-        <HangingBell position={[-1.65, 6.4, 0.12]} chainLen={1.25} bellGeo={geos.bellGeo} metalTex={metalTex} seed={0.8} />
-        <HangingBell position={[1.72, 6.4, 0.12]} chainLen={1.08} bellGeo={geos.bellGeo} metalTex={metalTex} seed={2.5} />
+        <HangingBell position={[-1.65, 6.4, 0.12]} chainLen={1.25} bellGeo={geos.bellGeo} metalTex={metalTex} seed={0.8} awakeningRef={awakeningRef} />
+        <HangingBell position={[1.72, 6.4, 0.12]} chainLen={1.08} bellGeo={geos.bellGeo} metalTex={metalTex} seed={2.5} awakeningRef={awakeningRef} />
 
         {/* Torn saffron temple flags fluttering on gateway flanks */}
-        <SaffronFlag position={[-3.35, 7.05, 0.35]} scale={1.15} seed={1.2} bannerTex={bannerTex} />
-        <SaffronFlag position={[3.3, 6.95, 0.3]} scale={0.95} seed={3.7} bannerTex={bannerTex} />
+        <SaffronFlag position={[-3.35, 7.05, 0.35]} scale={1.15} seed={1.2} bannerTex={bannerTex} awakeningRef={awakeningRef} />
+        <SaffronFlag position={[3.3, 6.95, 0.3]} scale={0.95} seed={3.7} bannerTex={bannerTex} awakeningRef={awakeningRef} />
 
         {/* Weathered ruined wing walls */}
         <mesh position={[-4.65, 1.65, 0.25]} castShadow receiveShadow>

@@ -169,6 +169,26 @@ export interface AwakeningState {
   particleInwardPull: number;
   /** 0..1 torch flare response */
   torchResponse: number;
+  /** 0..1 sequential torch extinguish override during Shot 4 */
+  torchExtinguish: number;
+  /** 0..1 temple bell dramatic sway amplitude */
+  bellSwing: number;
+  /** 0..1 ambient stone vibration during temple awakening */
+  stoneVibrate: number;
+  /** 0..1 golden energy wisps flowing from bow toward Veer */
+  energyToVeer: number;
+  /** 0..1 proximity activation (0 at >=10m, 1 at <=3m) */
+  proximityFactor: number;
+  /** 0..1 bow detachment flight factor (0 on pedestal, 1 attached in hand) */
+  bowDetached: boolean;
+  /** 0..1 overall forearm divine markings illumination */
+  markingsGlow: number;
+  /** 0..1 sealed ancient gate golden seam illumination */
+  sealedGateGlow: number;
+  /** 0..1 post-acquisition wind amplification factor */
+  postWindBoost: number;
+  /** 0..1 brief radial flash intensity (clamped & respectful of reducedFlash) */
+  flashPulse: number;
 }
 
 export function createInitialAwakeningState(): AwakeningState {
@@ -189,6 +209,16 @@ export function createInitialAwakeningState(): AwakeningState {
     cameraProgress: 0,
     particleInwardPull: 0,
     torchResponse: 0,
+    torchExtinguish: 0,
+    bellSwing: 0,
+    stoneVibrate: 0,
+    energyToVeer: 0,
+    proximityFactor: 0,
+    bowDetached: false,
+    markingsGlow: 0,
+    sealedGateGlow: 0,
+    postWindBoost: 0,
+    flashPulse: 0,
   };
 }
 
@@ -209,4 +239,14 @@ export function resetAwakeningState(target: AwakeningState): void {
   target.cameraProgress = 0;
   target.particleInwardPull = 0;
   target.torchResponse = 0;
+  target.torchExtinguish = 0;
+  target.bellSwing = 0;
+  target.stoneVibrate = 0;
+  target.energyToVeer = 0;
+  target.proximityFactor = 0;
+  target.bowDetached = false;
+  target.markingsGlow = 0;
+  target.sealedGateGlow = 0;
+  target.postWindBoost = 0;
+  target.flashPulse = 0;
 }

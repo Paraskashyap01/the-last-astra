@@ -1,10 +1,184 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
+import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { ensureAOChannel, getPolyHavenPBR, getSaffronBannerTexture } from '../utils/pbrLoader';
+import { AwakeningState } from '../config/astraConfig';
+import { useGameStore } from '../stores/gameStore';
 
 interface ForgottenTempleProps {
   maxAnisotropy?: number;
+  awakeningRef?: React.MutableRefObject<AwakeningState>;
+}
+
+/** Monumental carved sealed stone doorway on the North overlook terrace.
+ *  Its engraved seams and lotus medallion illuminate in antique gold after DIVYADHANU is acquired. */
+function SealedAncientGate({
+  tex,
+  bevelBlockGeo,
+  awakeningRef,
+}: {
+  tex: ReturnType<typeof getPolyHavenPBR>;
+  bevelBlockGeo: THREE.BufferGeometry;
+  awakeningRef?: React.MutableRefObject<AwakeningState>;
+}) {
+  const seamMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const sealMatRef = useRef<THREE.MeshStandardMaterial>(null);
+  const diamondMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const sideSeamMat = useMemo(
+    () =>
+      new THREE.MeshStandardMaterial({
+        color: '#a67e38',
+        emissive: '#f5b041',
+        emissiveIntensity: 0,
+        roughness: 0.32,
+        metalness: 0.82,
+      }),
+    [],
+  );
+  useEffect(() => () => sideSeamMat.dispose(), [sideSeamMat]);
+  const gateLightRef = useRef<THREE.PointLight>(null);
+  const timeRef = useRef(0);
+
+  useFrame((_state, delta) => {
+    const dt = Number.isFinite(delta) ? Math.min(Math.max(delta, 0), 0.05) : 0;
+    timeRef.current += dt;
+    const gs = useGameStore.getState();
+    const awakeFlag = gs.environmentFlags.sealedGateAwakened ? 1.0 : 0.0;
+    const glowRef = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.sealedGateGlow, 0, 1) : 0;
+    const active = Math.max(awakeFlag, glowRef);
+    const pulse = 0.85 + Math.sin(timeRef.current * 2.1) * 0.15;
+
+    if (seamMatRef.current) {
+      seamMatRef.current.emissiveIntensity = active * 2.6 * pulse;
+    }
+    sideSeamMat.emissiveIntensity = active * 1.45 * pulse;
+    if (sealMatRef.current) {
+      sealMatRef.current.emissiveIntensity = active * 3.1 * pulse;
+    }
+    if (diamondMatRef.current) {
+      diamondMatRef.current.opacity = active * 0.72 * pulse;
+    }
+    if (gateLightRef.current) {
+      gateLightRef.current.intensity = active * 9.5 * pulse;
+    }
+  });
+
+  return (
+    <group name="sealed_ancient_gate" position={[0.45, -1.31, -21.15]}>
+      {/* Flanking massive carved monolith jambs */}
+      {[-1.55, 1.55].map((jx, i) => (
+        <mesh
+          key={`sg_jamb_${i}`}
+          geometry={bevelBlockGeo}
+          position={[jx, 2.05, 0]}
+          scale={[0.72, 4.1, 0.88]}
+          castShadow
+          receiveShadow
+        >
+          <meshStandardMaterial
+            map={tex.map}
+            normalMap={tex.normalMap}
+            roughnessMap={tex.roughnessMap}
+            color="#5c5e63"
+            roughness={0.78}
+          />
+        </mesh>
+      ))}
+      {/* Heavy recessed sealed stone slab */}
+      <mesh
+        geometry={bevelBlockGeo}
+        position={[0, 1.9, -0.14]}
+        scale={[2.65, 3.8, 0.56]}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial
+          map={tex.map}
+          normalMap={tex.normalMap}
+          roughnessMap={tex.roughnessMap}
+          color="#4c4e53"
+          roughness={0.82}
+        />
+      </mesh>
+      {/* Monumental stepped lintel */}
+      <mesh
+        geometry={bevelBlockGeo}
+        position={[0, 4.28, 0.04]}
+        scale={[4.25, 0.72, 1.12]}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial
+          map={tex.map}
+          normalMap={tex.normalMap}
+          roughnessMap={tex.roughnessMap}
+          color="#606266"
+          roughness={0.76}
+        />
+      </mesh>
+      <mesh
+        geometry={bevelBlockGeo}
+        position={[0, 4.82, 0.04]}
+        scale={[2.95, 0.44, 0.92]}
+        castShadow
+        receiveShadow
+      >
+        <meshStandardMaterial
+          map={tex.map}
+          normalMap={tex.normalMap}
+          roughnessMap={tex.roughnessMap}
+          color="#67686b"
+          roughness={0.74}
+        />
+      </mesh>
+
+      {/* Center vertical & arch golden seam lines */}
+      <mesh position={[0, 1.88, 0.16]}>
+        <boxGeometry args={[0.065, 3.65, 0.025]} />
+        <meshStandardMaterial
+          ref={seamMatRef}
+          color="#c89b49"
+          emissive="#ffbc52"
+          emissiveIntensity={0}
+          roughness={0.3}
+          metalness={0.85}
+          toneMapped={false}
+        />
+      </mesh>
+      {[-1.12, 1.12].map((sx, i) => (
+        <mesh key={`sg_side_seam_${i}`} position={[sx, 1.88, 0.16]} material={sideSeamMat}>
+          <boxGeometry args={[0.04, 3.52, 0.025]} />
+        </mesh>
+      ))}
+      {/* Glowing circular seal medallion in the center of the sealed doors */}
+      <mesh position={[0, 2.05, 0.17]} rotation={[0, 0, Math.PI / 4]}>
+        <torusGeometry args={[0.52, 0.048, 8, 24]} />
+        <meshStandardMaterial
+          ref={sealMatRef}
+          color="#d9ab54"
+          emissive="#ffc966"
+          emissiveIntensity={0}
+          roughness={0.25}
+          metalness={0.9}
+          toneMapped={false}
+        />
+      </mesh>
+      {/* Subtle inner lotus diamond */}
+      <mesh position={[0, 2.05, 0.18]} rotation={[0, 0, Math.PI / 4]}>
+        <ringGeometry args={[0.22, 0.29, 4]} />
+        <meshBasicMaterial ref={diamondMatRef} color="#ffe08f" transparent opacity={0} side={THREE.DoubleSide} />
+      </mesh>
+      <pointLight
+        ref={gateLightRef}
+        position={[0, 2.1, 1.25]}
+        color="#ffbc5c"
+        intensity={0}
+        distance={14}
+        decay={2}
+      />
+    </group>
+  );
 }
 
 /** Small warm flickering stone oil lamp for side wings & meditation chamber */
@@ -95,7 +269,7 @@ function WingPillar({
  *
  * Uses existing cached Poly Haven 1K PBR sets so visual craft matches the main courtyard seamlessly.
  */
-export function ForgottenTemple({ maxAnisotropy = 8 }: ForgottenTempleProps) {
+export function ForgottenTemple({ maxAnisotropy = 8, awakeningRef }: ForgottenTempleProps) {
   const cobbleTex = useMemo(() => getPolyHavenPBR('mossy_cobblestone', 4, 4, maxAnisotropy), [maxAnisotropy]);
   const blockTex = useMemo(() => getPolyHavenPBR('large_sandstone_blocks', 2, 1, maxAnisotropy), [maxAnisotropy]);
   const sandstoneTex = useMemo(() => getPolyHavenPBR('mossy_sandstone', 2, 2, maxAnisotropy), [maxAnisotropy]);
@@ -365,6 +539,13 @@ export function ForgottenTemple({ maxAnisotropy = 8 }: ForgottenTempleProps) {
         <OilLamp position={[1.1, -0.41, -19.8]} />
         <OilLamp position={[-5.1, -1.31, -19.6]} />
         <OilLamp position={[6.0, -1.31, -19.6]} />
+
+        {/* Awakened Sealed Ancient Stone Doorway behind the North offering altar */}
+        <SealedAncientGate
+          tex={blockTex}
+          bevelBlockGeo={bevelBlockGeo}
+          awakeningRef={awakeningRef}
+        />
       </group>
 
       {/* ================================================================= */}

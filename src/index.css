@@ -39,6 +39,10 @@
   font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
 
+.font-devanagari {
+  font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+}
+
 /* Antique metallic gold title gradient */
 .gold-metal-text {
   background: linear-gradient(

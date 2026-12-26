@@ -17,6 +17,9 @@ class SoundEngine {
   private thunderTimer: number | null = null;
   private awakeningTimers: number[] = [];
   private awakeningNodes: AudioNode[] = [];
+  private acquisitionNodes: AudioNode[] = [];
+  private activeDialogue: HTMLAudioElement | null = null;
+  private windGainNode: GainNode | null = null;
 
   public unlock(): void {
     if (this.initialized) {
@@ -86,6 +89,187 @@ class SoundEngine {
     const clamped = Math.max(0, Math.min(1, surge));
     this.bowGain.gain.setTargetAtTime(0.055 + clamped * 0.14, this.ctx.currentTime, 0.25);
     this.bowOsc1.frequency.setTargetAtTime(110 + clamped * 38, this.ctx.currentTime, 0.35);
+  }
+
+  /** Modulate mountain wind level softly during cinematic call or post-acquisition strengthening */
+  public setWindLevel(level: number): void {
+    if (!this.ctx || !this.windGainNode) return;
+    const target = Math.max(0.04, Math.min(0.42, level));
+    this.windGainNode.gain.setTargetAtTime(target, this.ctx.currentTime, 0.35);
+  }
+
+  /** Modulate divine bow proximity humming (0 = far, 1 = right beside altar) */
+  public setProximityHum(factor: number): void {
+    if (!this.ctx || !this.bowGain || !this.bowOsc1) return;
+    const c = Math.max(0, Math.min(1, factor));
+    this.bowGain.gain.setTargetAtTime(0.045 + c * 0.11, this.ctx.currentTime, 0.22);
+    this.bowOsc1.frequency.setTargetAtTime(110 + c * 22, this.ctx.currentTime, 0.28);
+  }
+
+  /**
+   * Attempts to play an optional local Hindi guardian voiceover MP3 without throwing
+   * or spamming console errors when files are absent.
+   */
+  public tryPlayDialogue(audioPath: string): void {
+    if (this.muted || typeof Audio === 'undefined') return;
+    try {
+      if (this.activeDialogue) {
+        this.activeDialogue.pause();
+        this.activeDialogue = null;
+      }
+      const el = new Audio(audioPath);
+      el.volume = Math.max(0, Math.min(1, this.volume));
+      el.onerror = () => {
+        // Silent graceful fallback to subtitles when local voiceover asset is not installed
+      };
+      this.activeDialogue = el;
+      const p = el.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          // Safe silence on missing asset or autoplay gate
+        });
+      }
+    } catch {
+      // Safe fallback
+    }
+  }
+
+  /** Synchronized procedural Web Audio choreography for the 30-second acquisition cinematic */
+  public playAcquisitionCue(
+    cue: 'call' | 'markings' | 'temple_awaken' | 'connection' | 'weapon_fly' | 'shockwave' | 'acquired_banner',
+  ): void {
+    this.unlock();
+    if (!this.ctx || !this.masterGain || this.muted) return;
+    const ctx = this.ctx;
+    const master = this.masterGain;
+    const now = ctx.currentTime;
+
+    switch (cue) {
+      case 'call': {
+        this.setWindLevel(0.08);
+        this.setBowSurge(0.45);
+        this.playBellStrike(130.81, 0.16, 4.8);
+        break;
+      }
+      case 'markings': {
+        [523.25, 659.25, 987.77].forEach((f, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, now + i * 0.18);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.03, now + 2.4);
+          gain.gain.setValueAtTime(0.0001, now + i * 0.18);
+          gain.gain.linearRampToValueAtTime(0.055 / (i + 1), now + i * 0.18 + 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 2.6);
+          osc.connect(gain).connect(master);
+          osc.start(now + i * 0.18);
+          osc.stop(now + 2.7);
+          this.acquisitionNodes.push(osc, gain);
+        });
+        break;
+      }
+      case 'temple_awaken': {
+        // Deep stone vibration + distant bell sway
+        const src = ctx.createBufferSource();
+        src.buffer = this.createNoiseBuffer(3.2);
+        const lp = ctx.createBiquadFilter();
+        lp.type = 'lowpass';
+        lp.frequency.setValueAtTime(75, now);
+        lp.frequency.exponentialRampToValueAtTime(145, now + 2.8);
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.24, now + 0.7);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
+        src.connect(lp).connect(gain).connect(master);
+        src.start(now);
+        this.acquisitionNodes.push(src, gain);
+        this.playBellStrike(164.81, 0.18, 5.4);
+        break;
+      }
+      case 'connection': {
+        const osc = ctx.createOscillator();
+        const filter = ctx.createBiquadFilter();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(293.66, now + 3.6);
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(260, now);
+        filter.frequency.exponentialRampToValueAtTime(1600, now + 3.5);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(0.065, now + 2.8);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.9);
+        osc.connect(filter).connect(gain).connect(master);
+        osc.start(now);
+        osc.stop(now + 4.0);
+        this.acquisitionNodes.push(osc, gain);
+        break;
+      }
+      case 'weapon_fly': {
+        this.playBellStrike(293.66, 0.14, 3.6);
+        break;
+      }
+      case 'shockwave': {
+        // Metallic weapon grip contact + low-frequency divine shockwave boom + reignition
+        const sub = ctx.createOscillator();
+        const sGain = ctx.createGain();
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(104, now);
+        sub.frequency.exponentialRampToValueAtTime(32, now + 1.8);
+        sGain.gain.setValueAtTime(0.0001, now);
+        sGain.gain.linearRampToValueAtTime(0.32, now + 0.035);
+        sGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.1);
+        sub.connect(sGain).connect(master);
+        sub.start(now);
+        sub.stop(now + 2.2);
+        this.acquisitionNodes.push(sub, sGain);
+        this.playBellStrike(146.83, 0.24, 5.8);
+        this.setWindLevel(0.28);
+        this.setBowSurge(0.18);
+        break;
+      }
+      case 'acquired_banner': {
+        [293.66, 440.0, 587.33, 739.99].forEach((f, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = idx === 0 ? 'triangle' : 'sine';
+          osc.frequency.setValueAtTime(f, now + idx * 0.07);
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.07);
+          gain.gain.linearRampToValueAtTime(0.085 / (idx * 0.55 + 1), now + idx * 0.07 + 0.05);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.4 - idx * 0.25);
+          osc.connect(gain).connect(master);
+          osc.start(now + idx * 0.07);
+          osc.stop(now + 3.6);
+          this.acquisitionNodes.push(osc, gain);
+        });
+        break;
+      }
+    }
+  }
+
+  public cancelAcquisitionAudio(): void {
+    if (this.activeDialogue) {
+      try {
+        this.activeDialogue.pause();
+        this.activeDialogue.currentTime = 0;
+      } catch {
+        // Ignore
+      }
+      this.activeDialogue = null;
+    }
+    this.acquisitionNodes.forEach((node) => {
+      try {
+        if ('stop' in node && typeof (node as OscillatorNode).stop === 'function') {
+          (node as OscillatorNode).stop();
+        }
+        node.disconnect();
+      } catch {
+        // Already stopped
+      }
+    });
+    this.acquisitionNodes = [];
+    this.setBowSurge(0);
+    this.setWindLevel(0.22);
   }
 
   public playHover(): void {
@@ -318,6 +502,7 @@ class SoundEngine {
 
     const gain = this.ctx.createGain();
     gain.gain.value = 0.22;
+    this.windGainNode = gain;
 
     src.connect(filter).connect(gain).connect(this.masterGain);
     src.start();
@@ -439,6 +624,7 @@ class SoundEngine {
 
   public dispose(): void {
     this.cancelAwakeningSequence();
+    this.cancelAcquisitionAudio();
     if (this.bellTimer !== null) window.clearTimeout(this.bellTimer);
     if (this.thunderTimer !== null) window.clearTimeout(this.thunderTimer);
     if (this.ctx) {

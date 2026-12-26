@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { GraphicsPreset, LoadingProgress, MenuScreen } from './types/game';
-import { hasSavedGameData } from './config/settings';
 import { initializeSceneAssets } from './systems/assetManager';
+import { saveManager } from './systems/SaveManager';
 import { disposeAllCachedTextures } from './utils/textures';
 import { soundEngine } from './audio/SoundEngine';
 import { useSettings } from './hooks/useSettings';
@@ -21,6 +21,11 @@ import { InteractionPrompt } from './ui/InteractionPrompt';
 import { TutorialHints } from './ui/TutorialHints';
 import { PauseMenu } from './ui/PauseMenu';
 import { DebugOverlay } from './ui/DebugOverlay';
+import { SubtitleDisplay } from './ui/SubtitleDisplay';
+import { CinematicSkip } from './ui/CinematicSkip';
+import { WeaponAcquired } from './ui/WeaponAcquired';
+import { CinematicLetterbox } from './cinematics/CinematicLetterbox';
+import { OrnamentalDivider } from './ui/GameIcons';
 
 export default function App() {
   const {
@@ -35,6 +40,9 @@ export default function App() {
   const gameState = useGameStore((s) => s.gameState);
   const setGameState = useGameStore((s) => s.setGameState);
   const startNewGameStore = useGameStore((s) => s.startNewGame);
+  const continueFromSave = useGameStore((s) => s.continueFromSave);
+  const saveRevision = useGameStore((s) => s.saveRevision);
+  const bumpSaveRevision = useGameStore((s) => s.bumpSaveRevision);
   const completeAwakeningCinematic = useGameStore((s) => s.completeAwakeningCinematic);
   const beginGameplayFromIntro = useGameStore((s) => s.beginGameplayFromIntro);
   const resumeGame = useGameStore((s) => s.resumeGame);
@@ -50,9 +58,13 @@ export default function App() {
     ready: false,
   });
   const [activeIndex, setActiveIndex] = useState(0);
+  const [newGameConfirmOpen, setNewGameConfirmOpen] = useState(false);
   const transitionTimerRef = useRef<number | null>(null);
 
-  const hasSave = useMemo(() => hasSavedGameData(), []);
+  const hasSave = useMemo(() => {
+    void saveRevision;
+    return saveManager.hasValidSave();
+  }, [saveRevision]);
 
   // Derive legacy MenuScreen string for useMenuNavigation
   const legacyScreen: MenuScreen =
@@ -75,13 +87,14 @@ export default function App() {
                     : 'title';
 
   const menuNavActive =
-    gameState === 'MAIN_MENU' ||
-    gameState === 'NEW_GAME_CINEMATIC' ||
-    gameState === 'CHAPTERS' ||
-    gameState === 'CREDITS' ||
-    gameState === 'EXIT_CONFIRM' ||
-    gameState === 'EXITED' ||
-    (gameState === 'SETTINGS' && settingsReturnState === 'MAIN_MENU');
+    !newGameConfirmOpen &&
+    (gameState === 'MAIN_MENU' ||
+      gameState === 'NEW_GAME_CINEMATIC' ||
+      gameState === 'CHAPTERS' ||
+      gameState === 'CREDITS' ||
+      gameState === 'EXIT_CONFIRM' ||
+      gameState === 'EXITED' ||
+      (gameState === 'SETTINGS' && settingsReturnState === 'MAIN_MENU'));
 
   const menuItems = useMemo<MenuItemDef[]>(
     () => [
@@ -142,6 +155,25 @@ export default function App() {
     startNewGameStore();
   }, [startNewGameStore]);
 
+  const handleConfirmResetNewGame = useCallback(() => {
+    saveManager.clear();
+    bumpSaveRevision();
+    setNewGameConfirmOpen(false);
+    startNewGameTransition();
+  }, [bumpSaveRevision, startNewGameTransition]);
+
+  const handleContinueGame = useCallback(() => {
+    const save = saveManager.load();
+    if (!save) {
+      bumpSaveRevision();
+      return;
+    }
+    soundEngine.unlock();
+    soundEngine.playConfirm();
+    usePlayerStore.getState().resetSnapshot();
+    continueFromSave(save);
+  }, [continueFromSave, bumpSaveRevision]);
+
   const handleAwakeningComplete = useCallback(() => {
     completeAwakeningCinematic();
   }, [completeAwakeningCinematic]);
@@ -174,11 +206,15 @@ export default function App() {
       if (!item || item.disabled) return;
       switch (item.id) {
         case 'new_game':
-          startNewGameTransition();
+          if (saveManager.hasValidSave()) {
+            soundEngine.playConfirm();
+            setNewGameConfirmOpen(true);
+          } else {
+            startNewGameTransition();
+          }
           break;
         case 'continue':
-          soundEngine.playConfirm();
-          startNewGameTransition();
+          handleContinueGame();
           break;
         case 'chapters':
           soundEngine.playConfirm();
@@ -198,12 +234,15 @@ export default function App() {
           break;
       }
     },
-    [menuItems, startNewGameTransition, setGameState, openSettingsFrom],
+    [menuItems, startNewGameTransition, handleContinueGame, setGameState, openSettingsFrom],
   );
 
   const handleMenuEscape = useCallback(() => {
     const gs = useGameStore.getState();
-    if (gs.gameState === 'MAIN_MENU') {
+    if (gs.gameState === 'WEAPON_ACQUISITION_CINEMATIC') return;
+    if (newGameConfirmOpen) {
+      setNewGameConfirmOpen(false);
+    } else if (gs.gameState === 'MAIN_MENU') {
       setGameState('EXIT_CONFIRM');
     } else if (gs.gameState === 'NEW_GAME_CINEMATIC') {
       soundEngine.cancelAwakeningSequence();
@@ -213,7 +252,7 @@ export default function App() {
     } else {
       handleReturnToTitle();
     }
-  }, [setGameState, completeAwakeningCinematic, closeSettings, handleReturnToTitle]);
+  }, [newGameConfirmOpen, setGameState, completeAwakeningCinematic, closeSettings, handleReturnToTitle]);
 
   useMenuNavigation({
     enabled: menuNavActive,
@@ -287,6 +326,12 @@ export default function App() {
         onReturn={handleReturnToTitle}
       />
 
+      {/* Cinematic widescreen letterboxing, bilingual subtitles, skip prompt & acquisition banner */}
+      <CinematicLetterbox />
+      <SubtitleDisplay subtitleLanguage={settings.subtitleLanguage} />
+      <CinematicSkip />
+      <WeaponAcquired />
+
       {/* Playable Exploration HUD, Prompts, Hints & Hidden F3 Debug */}
       <GameplayHUD />
       <InteractionPrompt />
@@ -332,6 +377,43 @@ export default function App() {
         onCancel={handleReturnToTitle}
       />
       <ExitedScreen visible={gameState === 'EXITED'} onRestart={handleReturnToTitle} />
+
+      {/* New Game Overwrite Confirmation Modal when valid save exists */}
+      {newGameConfirmOpen && (
+        <div
+          data-ui-overlay="true"
+          className="fixed inset-0 z-40 flex items-center justify-center px-6 bg-black/65 backdrop-blur-sm"
+        >
+          <div className="max-w-md w-full bg-[#090b12]/95 border border-[#c89b49]/50 p-7 text-center shadow-[0_24px_64px_rgba(0,0,0,0.85)]">
+            <p className="font-ui text-[10px] tracking-[0.34em] text-[#c9a054] uppercase">
+              Existing Progress Found
+            </p>
+            <h3 className="mt-1 font-display text-2xl tracking-[0.2em] gold-metal-text">
+              NEW GAME
+            </h3>
+            <OrnamentalDivider className="w-40 mx-auto my-4" />
+            <p className="font-prose text-base text-[#e6dac6]/92 leading-relaxed">
+              Reset progress and start a new journey?
+            </p>
+            <div className="mt-6 flex items-center justify-center gap-4">
+              <button
+                type="button"
+                onClick={() => setNewGameConfirmOpen(false)}
+                className="px-5 py-2 border border-white/20 hover:border-[#c89b49]/50 font-display text-[11px] tracking-[0.22em] text-[#cbbda4] hover:text-[#f2e5ce] transition-colors cursor-pointer"
+              >
+                CANCEL
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmResetNewGame}
+                className="px-5 py-2 border border-[#e6bf72] bg-[#c89b49]/20 hover:bg-[#c89b49]/32 font-display text-[11px] tracking-[0.22em] text-[#fff1c9] transition-colors cursor-pointer"
+              >
+                RESET &amp; BEGIN
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Initial Staged Loading Curtain */}
       <LoadingScreen loading={loading} visible={!loading.ready} />

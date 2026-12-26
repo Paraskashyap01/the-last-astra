@@ -22,6 +22,7 @@ interface TorchProps {
   metalPBR: ReturnType<typeof getPolyHavenPBR>;
   stonePBR: ReturnType<typeof getPolyHavenPBR>;
   awakeningRef?: React.MutableRefObject<AwakeningState>;
+  torchIndex?: number;
 }
 
 /**
@@ -40,6 +41,7 @@ function CeremonialTorch({
   metalPBR,
   stonePBR,
   awakeningRef,
+  torchIndex = 0,
 }: TorchProps) {
   const outerFlame = useMemo(() => createFlameMaterial(seed, 0), [seed]);
   const midFlame = useMemo(() => createFlameMaterial(seed + 1.9, 1), [seed]);
@@ -47,6 +49,7 @@ function CeremonialTorch({
   const shimmerMat = useMemo(() => createHeatShimmerMaterial(seed), [seed]);
 
   const lightRef = useRef<THREE.PointLight>(null);
+  const flameGroupRef = useRef<THREE.Group>(null);
   const smokeGroupRef = useRef<THREE.Group>(null);
   const timeRef = useRef(0);
 
@@ -80,13 +83,26 @@ function CeremonialTorch({
     coreFlame.uniforms.uTime.value = t;
     shimmerMat.uniforms.uTime.value = t;
 
+    // Sequential extinguish across torches during Shot 4, reigniting cleanly on Shot 7
+    const extRaw = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.torchExtinguish, 0, 1) : 0;
+    const seqStart = torchIndex * 0.16;
+    const torchOff = THREE.MathUtils.smoothstep(extRaw, seqStart, Math.min(1, seqStart + 0.35));
+    const flameAlive = Math.max(0.0, 1.0 - torchOff);
+
+    if (flameGroupRef.current) {
+      flameGroupRef.current.visible = flameAlive > 0.03;
+      const sy = Math.max(0.05, flameAlive);
+      flameGroupRef.current.scale.set(0.55 + flameAlive * 0.45, sy, 0.55 + flameAlive * 0.45);
+    }
+
     if (lightRef.current) {
       const flare = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.torchResponse, 0, 1) : 0;
       lightRef.current.intensity =
-        7.8 +
-        flare * 5.2 +
-        Math.sin(t * (6.8 + flare * 3.5) + seed * 3.1) * (1.15 + flare * 0.65) +
-        Math.cos(t * 11.4 + seed * 1.7) * 0.55;
+        (7.8 +
+          flare * 5.2 +
+          Math.sin(t * (6.8 + flare * 3.5) + seed * 3.1) * (1.15 + flare * 0.65) +
+          Math.cos(t * 11.4 + seed * 1.7) * 0.55) *
+        flameAlive;
     }
 
     if (smokeGroupRef.current) {
@@ -184,40 +200,43 @@ function CeremonialTorch({
         </mesh>
       ))}
 
-      {/* Layer 0: Outer rolling orange turbulent flame plumes */}
-      {angles.map((ang) => (
-        <mesh
-          key={`o-${ang}`}
-          material={outerFlame}
-          position={[0, 2.48, 0]}
-          rotation={[0, ang, 0]}
-        >
-          <planeGeometry args={[0.66, 1.02, 1, 6]} />
+      {/* Flame volumes scaled/extinguished sequentially during Shot 4 */}
+      <group ref={flameGroupRef}>
+        {/* Layer 0: Outer rolling orange turbulent flame plumes */}
+        {angles.map((ang) => (
+          <mesh
+            key={`o-${ang}`}
+            material={outerFlame}
+            position={[0, 2.48, 0]}
+            rotation={[0, ang, 0]}
+          >
+            <planeGeometry args={[0.66, 1.02, 1, 6]} />
+          </mesh>
+        ))}
+        {/* Layer 1: Mid golden-yellow flame volume */}
+        {angles.map((ang) => (
+          <mesh
+            key={`m-${ang}`}
+            material={midFlame}
+            position={[0, 2.38, 0]}
+            rotation={[0, ang + 0.22, 0]}
+          >
+            <planeGeometry args={[0.46, 0.78, 1, 6]} />
+          </mesh>
+        ))}
+        {/* Layer 2: Hot white-yellow inner core */}
+        <mesh material={coreFlame} position={[0, 2.24, 0]} rotation={[0, 0.35, 0]}>
+          <planeGeometry args={[0.28, 0.46, 1, 4]} />
         </mesh>
-      ))}
-      {/* Layer 1: Mid golden-yellow flame volume */}
-      {angles.map((ang) => (
-        <mesh
-          key={`m-${ang}`}
-          material={midFlame}
-          position={[0, 2.38, 0]}
-          rotation={[0, ang + 0.22, 0]}
-        >
-          <planeGeometry args={[0.46, 0.78, 1, 6]} />
+        <mesh material={coreFlame} position={[0, 2.24, 0]} rotation={[0, 1.9, 0]}>
+          <planeGeometry args={[0.28, 0.46, 1, 4]} />
         </mesh>
-      ))}
-      {/* Layer 2: Hot white-yellow inner core */}
-      <mesh material={coreFlame} position={[0, 2.24, 0]} rotation={[0, 0.35, 0]}>
-        <planeGeometry args={[0.28, 0.46, 1, 4]} />
-      </mesh>
-      <mesh material={coreFlame} position={[0, 2.24, 0]} rotation={[0, 1.9, 0]}>
-        <planeGeometry args={[0.28, 0.46, 1, 4]} />
-      </mesh>
 
-      {/* Subtle heat shimmer hovering above the flames */}
-      <mesh material={shimmerMat} position={[0.04, 3.05, 0]}>
-        <planeGeometry args={[0.72, 0.95]} />
-      </mesh>
+        {/* Subtle heat shimmer hovering above the flames */}
+        <mesh material={shimmerMat} position={[0.04, 3.05, 0]}>
+          <planeGeometry args={[0.72, 0.95]} />
+        </mesh>
+      </group>
 
       {/* Rising translucent smoke plume */}
       <group ref={smokeGroupRef}>
@@ -442,6 +461,7 @@ export function TempleProps({
       <CeremonialTorch
         position={[px - 2.35, 0.0, pz - 0.5]}
         seed={1.1}
+        torchIndex={0}
         withLight
         shadowTex={shadowTex}
         smokeTex={smokeTex}
@@ -452,6 +472,7 @@ export function TempleProps({
       <CeremonialTorch
         position={[px + 2.45, 0.0, pz - 0.35]}
         seed={2.7}
+        torchIndex={1}
         withLight
         shadowTex={shadowTex}
         smokeTex={smokeTex}
@@ -462,6 +483,7 @@ export function TempleProps({
       <CeremonialTorch
         position={[-1.35, 0.0, -5.1]}
         seed={4.2}
+        torchIndex={2}
         withLight={false}
         scale={0.94}
         shadowTex={shadowTex}
@@ -473,6 +495,7 @@ export function TempleProps({
       <CeremonialTorch
         position={[2.45, 0.0, -5.1]}
         seed={6.8}
+        torchIndex={3}
         withLight={false}
         scale={0.94}
         shadowTex={shadowTex}

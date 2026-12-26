@@ -221,18 +221,21 @@ export function SacredPedestal({ maxAnisotropy = 8, awakeningRef }: SacredPedest
     const dt = Number.isFinite(delta) ? Math.min(Math.max(delta, 0), 0.05) : 0;
     const prog = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.pedestalProgress, 0, 1) : 0;
     const glow = awakeningRef ? THREE.MathUtils.clamp(awakeningRef.current.crystalGlow, 0, 1) : 0;
+    const detached = Boolean(awakeningRef?.current.bowDetached);
     void dt;
 
     for (let i = 0; i < inlayMats.length; i++) {
       const slotStart = i / inlayMats.length;
       const lit = THREE.MathUtils.smoothstep(prog, slotStart * 0.85, slotStart * 0.85 + 0.18);
-      inlayMats[i].emissiveIntensity = 0.2 + lit * 2.15 + glow * 0.45;
+      inlayMats[i].emissiveIntensity = detached
+        ? 0.08 + lit * 0.35
+        : 0.2 + lit * 2.15 + glow * 0.45;
     }
     if (wellLightRef.current) {
-      wellLightRef.current.intensity = 2.6 + prog * 4.5 + glow * 6.5;
+      wellLightRef.current.intensity = detached ? 0.55 + prog * 0.9 : 2.6 + prog * 4.5 + glow * 6.5;
     }
     if (wellGlowMatRef.current) {
-      wellGlowMatRef.current.opacity = 0.22 + prog * 0.32 + glow * 0.3;
+      wellGlowMatRef.current.opacity = detached ? 0.06 + prog * 0.09 : 0.22 + prog * 0.32 + glow * 0.3;
     }
   });
 

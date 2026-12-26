@@ -173,6 +173,45 @@ class PlayerAudio {
       osc.stop(now + 3.0);
     });
   }
+
+  public playBowEquipChime(): void {
+    const bus = soundEngine.getAudioBus();
+    if (!bus) return;
+    const { ctx, out } = bus;
+    const now = ctx.currentTime;
+    this.playArmorRustle(0.75);
+    [392.0, 587.33].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.04);
+      gain.gain.setValueAtTime(0.0001, now + idx * 0.04);
+      gain.gain.linearRampToValueAtTime(0.055 / (idx + 1), now + idx * 0.04 + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.9);
+      osc.connect(gain).connect(out);
+      osc.start(now + idx * 0.04);
+      osc.stop(now + 1.0);
+    });
+  }
+
+  public playBowStowSound(): void {
+    const bus = soundEngine.getAudioBus();
+    if (!bus) return;
+    const { ctx, out } = bus;
+    const now = ctx.currentTime;
+    this.playArmorRustle(0.85);
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(140, now + 0.25);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(0.045, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+    osc.connect(gain).connect(out);
+    osc.start(now);
+    osc.stop(now + 0.4);
+  }
 }
 
 export const playerAudio = new PlayerAudio();
